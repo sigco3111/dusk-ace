@@ -1,0 +1,64 @@
+name: Korean GitHub Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      commit: ${{ steps.release.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply the checked Korean release patch once
+        id: release
+        run: |
+          if [ -f localization-import.patch ]; then
+            printf '%s  %s\n' 85102a72f859a8382d6b702a1d554c0b215a5c110a0bd6b10bdf2a2089c9a546 localization-import.patch | sha256sum -c -
+            git apply --check localization-import.patch
+            git apply --index localization-import.patch
+            git rm localization-import.patch
+            git diff --cached --check
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Publish Korean translation and documentation'
+            git push origin HEAD:main
+          fi
+          printf 'commit=%s\n' "$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  build:
+    needs: import
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.import.outputs.commit }}
+      - name: Check Korean HTML and assemble static site
+        run: |
+          grep -Fq '<html lang="ko">' index.html
+          python3 -c 'from pathlib import Path; s=Path("index.html").read_text(); Path("/tmp/dusk-ace.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'
+          node --check /tmp/dusk-ace.js
+          mkdir -p dist
+          cp index.html LICENSE FONT-LICENSE.txt dist/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
