@@ -60,6 +60,10 @@ body.touch .keys,body.touch button kbd,body:not(.touch) .tch{display:none}
 @media (max-width:760px){.keys{grid-template-columns:repeat(2,auto)}}
 @media (max-width:1000px){body.play #tips{display:none}}
 @media (orientation:portrait){#pbtn{left:57%}}
+/* small windows */
+.scr{overflow-y:auto}#pause,#over{justify-content:safe center}.scr>*{flex:none}
+@media (max-height:560px){#help p{display:none}#title{padding:3vh 4vw}body.touch #help p.tch{display:block}#help{padding:8px 14px;gap:6px}}
+@media (max-height:420px){#pause,#over{gap:8px}#title h1{font-size:min(24vh,18vw)}.keys{row-gap:3px}}
 </style>
 </head>
 <body>
