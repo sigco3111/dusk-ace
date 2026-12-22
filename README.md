@@ -137,3 +137,7 @@ QUALITY BAR
   missile kill, a damaged player and a crash. Test that the player can kill, be killed and hit
   terrain. Simulate five minutes of random play, then fix all errors and anything that looks wrong.
 ```
+
+## Licence
+
+[MIT](LICENSE)
