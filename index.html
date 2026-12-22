@@ -891,7 +891,7 @@ function drawHud(){
   for(const m of G.msgs){const k=Math.min(1,(m.T-m.t)*7),y=HH*.2-(1-k)*8;cx.globalAlpha=Math.min(k,m.t*4,1);big(m.a,X,y,C.hi,m.a.length>16?17:25);if(m.b)txt(m.b,X,y+12,C.gold,9,'center');cx.globalAlpha=1}}
 
 /* ============================== sound ============================== */
-const SND=(()=>{let A=null,out,eng,noiseB,muted=false,loops={},beepT=0,lastHit=0,tune=null,ms=null,mf,mg;try{muted=localStorage.duskAceMute==='1'}catch(e){}
+const SND=(()=>{let A=null,out,eng,noiseB,muted=false,loops={},beepT=0,lastHit=0,tune=null,ms=null,mf,mg;
   const now=()=>A.currentTime,ok=()=>A&&A.state==='running';
   function init(){if(A){if(A.state==='suspended')A.resume();return}const K=window.AudioContext||window.webkitAudioContext;if(!K)return;A=new K();out=A.createGain();out.gain.value=muted?0:.8;const cp=A.createDynamicsCompressor();out.connect(cp);cp.connect(A.destination);
     noiseB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -906,7 +906,7 @@ const SND=(()=>{let A=null,out,eng,noiseB,muted=false,loops={},beepT=0,lastHit=0
   const S={init,get muted(){return muted},
     music(b){if(b)tune=b;if(!A||!tune||b&&ms)return;if(ms)ms.stop();ms=A.createBufferSource();ms.buffer=tune;ms.loop=true;ms.connect(mf);ms.start()}, // from the top on every take-off
     sleep(h){if(A)h?A.suspend():A.resume()},
-    toggle(){muted=!muted;try{localStorage.duskAceMute=muted?'1':'0'}catch(e){}if(A)out.gain.value=muted?0:.8;$('mute').textContent=muted?'Sound off':'Sound on'},
+    toggle(){muted=!muted;if(A)out.gain.value=muted?0:.8;$('mute').textContent=muted?'Sound off':'Sound on'},
     gun(j){if(j===G.player){nz(.34,.09,3200,380,'lowpass',1.4);tn(.24,.07,170,60,'square')}else{const[v,p]=pos(j.pos);nz(.3*v,.1,1800,300,'lowpass',1,p)}},
     hit(){if(!ok()||now()-lastHit<.04)return;lastHit=now();tn(.2,.06,1500,700,'square');nz(.22,.09,5200,1500,'highpass',.7)},
     hurt(h){nz(h==='gun'?.5:.9,h==='gun'?.18:.6,1500,120);tn(h==='gun'?.4:.7,.22,130,40,'triangle')},
